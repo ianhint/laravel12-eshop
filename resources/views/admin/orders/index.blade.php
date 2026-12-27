@@ -10,6 +10,7 @@
             <th>Total</th>
             <th>Payment</th>
             <th>Status</th>
+            <th>Delivery</th>
             <th></th>
         </tr>
     </thead>
@@ -22,13 +23,17 @@
             <td>৳{{ $order->total }}</td>
             <td>{{ strtoupper($order->payment_method) }}: {{ $order->payment_status }}</td>
             <td>{{ ucfirst($order->status) }}</td>
+            <td class="small">
+                {{ $order->deliverySlot?->label ?? '-' }}<br>
+                {{ $order->deliveryUser?->name ?? 'Not given to anyone' }}
+            </td>
             <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{
 
 route('admin.orders.show', $order) }}">View</a></td>
         </tr>
         @empty
         <tr>
-            <td colspan="7">No orders yet.</td>
+            <td colspan="8">No orders yet.</td>
         </tr>
         @endforelse
     </tbody>

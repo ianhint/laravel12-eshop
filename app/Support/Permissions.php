@@ -13,6 +13,9 @@ class Permissions
         'manage shipping' => 'Shipping methods',
         'manage users' => 'Users',
         'manage roles' => 'Roles and permissions',
+        'manage delivery' => 'Delivery times and staff',
+        'deliver orders' => 'My deliveries',
+        'view reports' => 'Reports',
     ];
 
     // These roles cannot be changed or deleted: admin always has every permission,

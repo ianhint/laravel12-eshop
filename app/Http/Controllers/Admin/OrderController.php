@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -15,12 +16,16 @@ class OrderController extends Controller
     public function index()
     {
         return view('admin.orders.index', [
-            'orders' => Order::latest('id')->paginate(10),
+            'orders' => Order::with('deliverySlot', 'deliveryUser')->latest('id')->paginate(10),
         ]);
     }
     public function show(Order $order)
     {
-        return view('admin.orders.show', ['order' => $order->load('items', 'user')]);
+        return view('admin.orders.show', [
+            'order' => $order->load('items', 'user', 'deliverySlot', 'deliveryUser'),
+            // Everyone who may deliver: Spatie finds them through their roles
+            'deliveryPeople' => User::permission('deliver orders')->orderBy('name')->get(),
+        ]);
     }
     public function update(Request $request, Order $order)
     {

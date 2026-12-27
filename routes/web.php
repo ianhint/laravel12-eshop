@@ -67,4 +67,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', Permissions::any()])
         Route::resource('roles', Admin\RoleController::class)
             ->only('index', 'store', 'update', 'destroy')
             ->middleware('permission:manage roles');
+
+        // Delivery times, delivery staff and reports
+        Route::resource('delivery-slots', Admin\DeliverySlotController::class)
+            ->only('index', 'store', 'destroy')
+            ->middleware('permission:manage delivery');
+        Route::put('orders/{order}/delivery', [Admin\DeliveryController::class, 'assign'])
+            ->name('orders.assign')->middleware('permission:manage delivery');
+        Route::get('my-deliveries', [Admin\DeliveryController::class, 'index'])
+            ->name('deliveries.index')->middleware('permission:deliver orders');
+        Route::put('my-deliveries/{order}', [Admin\DeliveryController::class, 'update'])
+            ->name('deliveries.update')->middleware('permission:deliver orders');
+        Route::get('reports', [Admin\ReportController::class, 'index'])
+            ->name('reports.index')->middleware('permission:view reports');
     });

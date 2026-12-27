@@ -7,7 +7,7 @@ const FIELDS = [
     ["city", "City"],
     ["postcode", "Postcode"],
 ];
-export default function Checkout({ cart, shippingMethods }) {
+export default function Checkout({ cart, shippingMethods, slots }) {
     const { auth } = usePage().props;
     const { data, setData, post, processing, errors } = useForm({
         name: auth.user.name,
@@ -18,12 +18,18 @@ export default function Checkout({ cart, shippingMethods }) {
         shipping_method_id: shippingMethods[0]?.id ?? "",
 
         payment_method: "cod",
+        delivery_slot_id: "",
     });
     // Only for display. The server works out the real total again.
     const shipping = shippingMethods.find(
         (m) => m.id === data.shipping_method_id,
     );
     const total = cart.subtotal - cart.discount + Number(shipping?.charge ?? 0);
+    // Group the slots by day: { "Tue 5 Jan": [slot, slot], "Wed 6 Jan": [...] }
+    const days = slots.reduce((groups, slot) => {
+        (groups[slot.day] ??= []).push(slot);
+        return groups;
+    }, {});
     const submit = (e) => {
         e.preventDefault();
         post("/checkout");
@@ -72,6 +78,53 @@ export default function Checkout({ cart, shippingMethods }) {
                     {errors.shipping_method_id && (
                         <div className="text-danger">
                             {errors.shipping_method_id}
+                        </div>
+                    )}
+                    <h2 className="h6 mt-3">Delivery time</h2>
+                    {slots.length === 0 && (
+                        <div className="alert alert-warning">
+                            No delivery times are open. Please try later.
+                        </div>
+                    )}
+                    {Object.entries(days).map(([day, daySlots]) => (
+                        <div
+                            className="d-flex align-items-center gap-2 mb-2"
+                            key={day}
+                        >
+                            <span
+                                className="small text-secondary"
+                                style={{ width: 90 }}
+                            >
+                                {day}
+                            </span>
+                            {daySlots.map((slot) => (
+                                <button
+                                    type="button"
+                                    key={slot.id}
+                                    className={
+                                        data.delivery_slot_id === slot.id
+                                            ? "btn btn-sm btn-primary"
+                                            : "btn btn-sm btn-outline-primary"
+                                    }
+                                    disabled={slot.left <= 0}
+                                    onClick={() =>
+                                        setData("delivery_slot_id", slot.id)
+                                    }
+                                >
+                                    {slot.time}
+                                    <br />
+                                    <small>
+                                        {slot.left > 0
+                                            ? `${slot.left} left`
+                                            : "Full"}
+                                    </small>
+                                </button>
+                            ))}
+                        </div>
+                    ))}
+                    {errors.delivery_slot_id && (
+                        <div className="text-danger">
+                            {errors.delivery_slot_id}
                         </div>
                     )}
                     <h2 className="h6 mt-3">Payment</h2>
@@ -125,7 +178,7 @@ export default function Checkout({ cart, shippingMethods }) {
                     </ul>
                     <button
                         className="btn btn-success w-100"
-                        disabled={processing}
+                        disabled={processing || !slots.length}
                     >
                         {data.payment_method === "online"
                             ? "Place order and pay"

@@ -51,4 +51,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
+    // Orders given to this user to deliver
+    public function deliveries()
+    {
+        return $this->hasMany(Order::class, 'delivery_user_id');
+    }
 }

@@ -20,6 +20,22 @@
                 ])>
                     <i class="bi bi-speedometer2"></i> Dashboard
                 </a>
+                @can('view reports')
+                    <a href="{{ route('admin.reports.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.reports.*'),
+                    ])>
+                        <i class="bi bi-bar-chart"></i> Reports
+                    </a>
+                @endcan
+                @can('deliver orders')
+                    <a href="{{ route('admin.deliveries.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.deliveries.*'),
+                    ])>
+                        <i class="bi bi-bicycle"></i> My deliveries
+                    </a>
+                @endcan
                 @can('manage products')
                     <a href="{{ route('admin.products.index') }}" @class([
                         'nav-link text-white',
@@ -34,6 +50,14 @@
                         'active' => request()->routeIs('admin.orders.*'),
                     ])>
                         <i class="bi bi-receipt"></i> Orders
+                    </a>
+                @endcan
+                @can('manage delivery')
+                    <a href="{{ route('admin.delivery-slots.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.delivery-slots.*'),
+                    ])>
+                        <i class="bi bi-clock"></i> Delivery times
                     </a>
                 @endcan
                 @can('manage categories')

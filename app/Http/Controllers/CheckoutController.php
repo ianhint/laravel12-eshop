@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\Coupon;
+use App\Models\DeliverySlot;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShippingMethod;
@@ -22,6 +23,13 @@ return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
 return Inertia::render('Checkout', [
 'cart' => $cart,
 'shippingMethods' => ShippingMethod::where('is_active', true)->get(),
+// Only what the page needs: the day, the time and the places left
+'slots' => DeliverySlot::upcoming()->get()->map(fn ($slot) => [
+'id' => $slot->id,
+'day' => $slot->date->format('D j M'),
+'time' => $slot->time,
+'left' => $slot->capacity - $slot->active_orders_count,
+]),
 ]);
 }
 public function store(Request $request)
@@ -35,6 +43,12 @@ $data = $request->validate([
 'shipping_method_id' => ['required', Rule::exists('shipping_methods', 'id')->where('is_active', true)],
 
 'payment_method' => 'required|in:cod,online',
+'delivery_slot_id' => [
+'required',
+// Only a slot from tomorrow on
+Rule::exists('delivery_slots', 'id')
+->where(fn ($query) => $query->where('date', '>', today())),
+],
 ]);
 // Everything inside the transaction is saved together, or not at all.
 $order = DB::transaction(fn () => $this->placeOrder($request->user(), $data));
@@ -76,6 +90,13 @@ throw ValidationException::withMessages([
 'cart' => "Only {$product->stock} of {$product->name} left.",
 ]);
 }
+}
+// The same idea for the delivery time: lock it, then count its orders
+$slot = DeliverySlot::lockForUpdate()->findOrFail($data['delivery_slot_id']);
+if ($slot->isFull()) {
+throw ValidationException::withMessages([
+'delivery_slot_id' => 'This delivery time is now full. Please choose another.',
+]);
 }
 // Work out every amount again here. Never accept a total from the browser.
 $subtotal = (float) $products->sum(fn ($p) => $p->price * $cart[$p->id]);

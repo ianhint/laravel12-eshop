@@ -33,7 +33,8 @@
     Shipping: ৳{{ $order->shipping_charge }} ({{ $order->shipping_name }})<br>
     <strong class="fs-5">Total: ৳{{ $order->total }}</strong><br>
     Payment: {{ strtoupper($order->payment_method) }}, <strong>{{ $order->payment_status }}
-    </strong>
+    </strong><br>
+    Delivery time: {{ $order->deliverySlot?->label ?? 'not chosen' }}
 </p>
 <form class="d-flex gap-2" method="POST" action="{{ route('admin.orders.update', $order) }}"
     style="max-width: 360px">
@@ -48,4 +49,22 @@ ucfirst($status) }}</option>
     </select>
     <button class="btn btn-primary">Update</button>
 </form>
+
+{{-- Give the order to a delivery person --}}
+@can('manage delivery')
+<form class="d-flex gap-2 mt-3" method="POST" style="max-width: 360px"
+    action="{{ route('admin.orders.assign', $order) }}">
+    @csrf
+    @method('PUT')
+    <select class="form-select" name="delivery_user_id" aria-label="Delivery person">
+        <option value="">Not given to anyone</option>
+        @foreach ($deliveryPeople as $person)
+        <option value="{{ $person->id }}" @selected($order->delivery_user_id === $person->id)>
+            {{ $person->name }}
+        </option>
+        @endforeach
+    </select>
+    <button class="btn btn-outline-primary text-nowrap">Give to</button>
+</form>
+@endcan
 @endsection

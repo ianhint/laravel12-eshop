@@ -1,6 +1,6 @@
 import { Link, router } from "@inertiajs/react";
 import ShopLayout from "../layouts/ShopLayout";
-export default function OrderShow({ order, canPay }) {
+export default function OrderShow({ order, canPay, deliveryTime }) {
     return (
         <ShopLayout title={`Order #${order.id}`}>
             <h1 className="h3">Order #{order.id}</h1>
@@ -56,6 +56,12 @@ export default function OrderShow({ order, canPay }) {
                 )}
                 Shipping ({order.shipping_name}): ৳{order.shipping_charge}
                 <br />
+                {deliveryTime && (
+                    <>
+                        Delivery time: {deliveryTime}
+                        <br />
+                    </>
+                )}
                 <strong className="fs-5">Total: ৳{order.total}</strong>
             </p>
             <Link href="/my-orders">Back to my orders</Link>

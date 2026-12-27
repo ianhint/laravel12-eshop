@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
         // Roles and their permissions
         $this->call(PermissionSeeder::class);
 
-        foreach (['admin', 'staff', 'customer'] as $role) {
+        foreach (['admin', 'staff', 'customer', 'delivery'] as $role) {
             Role::firstOrCreate(['name' => $role]);
             User::factory()->create([
                 'name' => ucfirst($role),
@@ -49,5 +49,7 @@ class DatabaseSeeder extends Seeder
         500]);
         Coupon::create(['code' => 'FLAT50', 'type' => 'fixed', 'value' => 50, 'max_uses' =>
         100]);
+        // Delivery times for the next 7 days
+        $this->call(DeliverySlotSeeder::class);
     }
 }

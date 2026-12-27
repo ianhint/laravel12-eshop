@@ -20,7 +20,7 @@ class PermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $name]);
         }
 
-        foreach (['admin', 'staff', 'customer'] as $name) {
+        foreach (['admin', 'staff', 'customer', 'delivery'] as $name) {
             Role::firstOrCreate(['name' => $name]);
         }
 
@@ -32,6 +32,12 @@ class PermissionSeeder extends Seeder
         $staff = Role::findByName('staff');
         if ($staff->permissions()->doesntExist()) {
             $staff->syncPermissions(['manage products', 'manage orders']);
+        }
+
+        // Delivery people see only their own deliveries (chapter 14)
+        $delivery = Role::findByName('delivery');
+        if ($delivery->permissions()->doesntExist()) {
+            $delivery->syncPermissions(['deliver orders']);
         }
     }
 }

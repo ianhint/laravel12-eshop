@@ -21,6 +21,7 @@ class OrderController extends Controller
         return Inertia::render('OrderShow', [
             'order' => $order->load('items'),
             'canPay' => $order->canPayOnline(),
+            'deliveryTime' => $order->deliverySlot?->label,
         ]);
     }
 }

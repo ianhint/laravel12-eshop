@@ -23,6 +23,8 @@ class Order extends Model
         'payment_method',
         'payment_status',
         'status',
+        'delivery_slot_id',
+        'delivery_user_id',
     ];
     public function user()
     {
@@ -35,6 +37,15 @@ class Order extends Model
     public function payments()
     {
         return $this->hasMany(Payment::class);
+    }
+    public function deliverySlot()
+    {
+        return $this->belongsTo(DeliverySlot::class);
+    }
+    // The user who takes the order to the customer
+    public function deliveryUser()
+    {
+        return $this->belongsTo(User::class, 'delivery_user_id');
     }
     public function canPayOnline(): bool
     {
