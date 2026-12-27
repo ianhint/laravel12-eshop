@@ -1,6 +1,9 @@
-import { Link, router, useForm } from "@inertiajs/react";
+import { Link, router, useForm, usePage } from "@inertiajs/react";
 import ShopLayout from "../layouts/ShopLayout";
 export default function Cart({ cart }) {
+    const { auth } = usePage().props;
+    // Only customers can check out. Guests can too: they log in first.
+    const canCheckout = !auth.user || auth.user.role === "customer";
     const coupon = useForm({ code: "" });
     const change = (id, quantity) =>
         router.patch(`/cart/${id}`, { quantity }, { preserveScroll: true });
@@ -134,10 +137,18 @@ export default function Cart({ cart }) {
                             ৳{(cart.subtotal - cart.discount).toFixed(2)}
                         </strong>
                     </div>
-                    {/* Normal <a>: a guest is sent to the Blade login page, then back here */}
-                    <a className="btn btn-success" href="/checkout">
-                        Checkout
-                    </a>
+                    {canCheckout ? (
+                        // Normal <a>: a guest is sent to the Blade login page, then back here
+                        <a className="btn btn-success" href="/checkout">
+                            Checkout
+                        </a>
+                    ) : (
+                        <div className="alert alert-warning mb-0">
+                            You are logged in as <strong>{auth.user.role}</strong>. Only
+                            customers can check out. Log out and log in with a customer
+                            account to place an order.
+                        </div>
+                    )}
                 </div>
             </div>
         </ShopLayout>
