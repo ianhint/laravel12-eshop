@@ -61,7 +61,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', Permissions::any()])
             ->only('index', 'store', 'update')
             ->middleware('permission:manage shipping');
         Route::resource('users', Admin\UserController::class)
-            ->only('index', 'update')
+            ->only('index', 'store', 'update', 'destroy')
             ->middleware('permission:manage users');
         Route::resource('roles', Admin\RoleController::class)
             ->only('index', 'store', 'update', 'destroy')
