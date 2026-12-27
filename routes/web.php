@@ -46,7 +46,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', Permissions::any()])
     ->group(function () {
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
-        Route::resource('products', Admin\ProductController::class)->except('show')
+        Route::resource('products', Admin\ProductController::class)
+            ->only('index', 'store', 'update', 'destroy')
             ->middleware('permission:manage products');
         Route::resource('orders', Admin\OrderController::class)
             ->only('index', 'show', 'update')

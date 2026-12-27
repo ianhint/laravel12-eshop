@@ -8,34 +8,25 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+// Products: list (index), add (store), edit (update) and delete (destroy).
+// One modal on the index page is used for both adding and editing.
 class ProductController extends Controller
 {
     public function index()
     {
         return view('admin.products.index', [
             'products' => Product::with('category')->latest('id')->paginate(10),
-
-        ]);
-    }
-    public function create()
-    {
-        return view('admin.products.form', [
-            'product' => new Product,
             'categories' => Category::orderBy('name')->get(),
         ]);
     }
+
     public function store(Request $request)
     {
         Product::create($this->validated($request));
-        return redirect()->route('admin.products.index')->with('success', 'Product added.');
+
+        return back()->with('success', 'Product added.');
     }
-    public function edit(Product $product)
-    {
-        return view('admin.products.form', [
-            'product' => $product,
-            'categories' => Category::orderBy('name')->get(),
-        ]);
-    }
+
     public function update(Request $request, Product $product)
     {
         $data = $this->validated($request);
@@ -43,16 +34,20 @@ class ProductController extends Controller
             Storage::disk('public')->delete($product->image);
         }
         $product->update($data);
-        return redirect()->route('admin.products.index')->with('success', 'Product updated.');
+
+        return back()->with('success', 'Product updated.');
     }
+
     public function destroy(Product $product)
     {
         if ($product->image) {
             Storage::disk('public')->delete($product->image);
         }
         $product->delete();
+
         return back()->with('success', 'Product deleted.');
     }
+
     private function validated(Request $request): array
     {
         $data = $request->validate([
@@ -64,10 +59,10 @@ class ProductController extends Controller
             'image' => 'nullable|image|max:2048',
         ]);
         unset($data['image']);
-
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('products', 'public');
         }
+
         return $data;
     }
 }
