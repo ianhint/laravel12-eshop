@@ -8,6 +8,10 @@
         // errors and the old input. The hidden "form" field says which modal it was.
         $failed = $errors->any() && in_array(old('form'), ['create', 'edit'])
             ? old('form') : null;
+        // The role chosen in the Add modal: the old one after an error, or else customer
+        $createRole = $failed === 'create' ? old('role') : 'customer';
+        // The Edit form's address after an error. Otherwise the script sets it.
+        $editUrl = $failed === 'edit' ? route('admin.users.update', old('user_id')) : '';
     @endphp
 
     <div class="d-flex justify-content-end mb-3">
@@ -84,9 +88,9 @@
                     <label class="form-label w-100">Role
                         <select class="form-select" name="role">
                             @foreach ($roles as $role)
-                                <option value="{{ $role }}" @selected(
-                                    $failed === 'create' ? old('role') === $role : $role === 'customer'
-                                )>{{ $role }}</option>
+                                <option value="{{ $role }}" @selected($role === $createRole)>
+                                    {{ $role }}
+                                </option>
                             @endforeach
                         </select>
                     </label>
@@ -112,8 +116,7 @@
     <div class="modal fade" id="editUser" tabindex="-1" aria-labelledby="editUserTitle"
         aria-hidden="true">
         <div class="modal-dialog">
-            <form class="modal-content" method="POST"
-                action="{{ $failed === 'edit' ? route('admin.users.update', old('user_id')) : '' }}">
+            <form class="modal-content" method="POST" action="{{ $editUrl }}">
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="form" value="edit">
