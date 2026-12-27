@@ -109,8 +109,7 @@ export default function Home({ products, categories, filters }) {
                                 />
                             ) : (
                                 <div
-                                    className="product-img bg-light d-flex align-items-center justify-content-
-center"
+                                    className="product-img bg-light d-flex align-items-center justify-content-center"
                                 >
                                     <i className="bi bi-image fs-1 text-secondary"></i>
                                 </div>

@@ -59,9 +59,7 @@ $url = SslCommerz::start($order);
 return $url
 ? Inertia::location($url) // leaves our site, so not a normal redirect
 : redirect()->route('orders.show', $order)
-->with('error', 'The payment page could not be opened. Please try "Pay now"
-
-again.');
+->with('error', 'The payment page could not be opened. Please try "Pay now" again.');
 }
 private function placeOrder($user, array $data): Order
 {

@@ -20,9 +20,7 @@ class ShopController extends Controller
         ]);
         // when() adds the condition only if the filter was filled in.
         $products = Product::with('category')
-            ->when($filters['search'] ?? null, fn($q, $text) => $q->where('name', 'like', "%
-
-{$text}%"))
+            ->when($filters['search'] ?? null, fn($q, $text) => $q->where('name', 'like', "%{$text}%"))
 
             ->when($filters['category'] ?? null, fn($q, $id) => $q->where('category_id', $id))
             ->when($filters['min'] ?? null, fn($q, $min) => $q->where('price', '>=', $min))

@@ -22,8 +22,8 @@ $user) }}">
                     @csrf
                     @method('PUT')
 
-                    <select class="form-select form-select-sm w-auto" name="role" aria-
-                        label="Role">
+                    <select class="form-select form-select-sm w-auto" name="role"
+                        aria-label="Role">
 
                         @foreach ($roles as $role)
                         <option @selected($user->roles->contains('name', $role))>{{ $role }}

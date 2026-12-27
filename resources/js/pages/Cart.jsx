@@ -94,9 +94,7 @@ export default function Cart({ cart }) {
                                 <input
                                     className="form-control"
                                     placeholder="Coupon code"
-                                    aria-label="Coupon
-
-code"
+                                    aria-label="Coupon code"
                                     value={coupon.data.code}
                                     onChange={(e) =>
                                         coupon.setData(

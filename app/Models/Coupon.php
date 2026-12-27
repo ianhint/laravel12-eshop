@@ -24,17 +24,11 @@ class Coupon extends Model
     {
         return match (true) {
             ! $this->is_active => 'This coupon is not active.',
-            $this->expires_at && $this->expires_at->endOfDay()->isPast() => 'This coupon has
+            $this->expires_at && $this->expires_at->endOfDay()->isPast() => 'This coupon has expired.',
 
-expired.',
+            $this->max_uses !== null && $this->used_count >= $this->max_uses => 'This coupon has been used up.',
 
-            $this->max_uses !== null && $this->used_count >= $this->max_uses => 'This coupon has
-
-been used up.',
-
-            $subtotal < $this->min_order => "This coupon needs an order of ৳{$this->min_order} or
-
-more.",
+            $subtotal < $this->min_order => "This coupon needs an order of ৳{$this->min_order} or more.",
 
             default => null,
         };
