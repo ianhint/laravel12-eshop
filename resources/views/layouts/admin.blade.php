@@ -13,57 +13,69 @@
         <aside class="admin-sidebar bg-dark text-white p-3 flex-shrink-0">
             <h1 class="h5 mb-4">My Shop Admin</h1>
             <nav class="nav nav-pills flex-column">
-
-
-                <a class="nav-link text-white {{ request()->routeIs('admin.dashboard') ? 'active' :
-
-'' }}"
-
-                    href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i>
-
-                    Dashboard</a>
-
-                <a class="nav-link text-white {{ request()->routeIs('admin.products.*') ? 'active' :
-
-'' }}"
-
-                    href="{{ route('admin.products.index') }}"><i class="bi bi-box"></i> Products</a>
-                <a class="nav-link text-white {{ request()->routeIs('admin.orders.*') ? 'active' : ''
-
-}}"
-
-                    href="{{ route('admin.orders.index') }}"><i class="bi bi-receipt"></i> Orders</a>
-                @role('admin')
-                <a class="nav-link text-white {{ request()->routeIs('admin.categories.*') ?
-
-'active' : '' }}"
-
-                    href="{{ route('admin.categories.index') }}"><i class="bi bi-tags"></i>
-
-                    Categories</a>
-
-                <a class="nav-link text-white {{ request()->routeIs('admin.coupons.*') ? 'active'
-
-: '' }}"
-
-                    href="{{ route('admin.coupons.index') }}"><i class="bi bi-ticket-perforated">
-
-                    </i> Coupons</a>
-
-                <a class="nav-link text-white {{ request()->routeIs('admin.shipping.*') ?
-
-'active' : '' }}"
-
-                    href="{{ route('admin.shipping.index') }}"><i class="bi bi-truck"></i>
-
-                    Shipping</a>
-
-                <a class="nav-link text-white {{ request()->routeIs('admin.users.*') ? 'active' :
-
-'' }}"
-
-                    href="{{ route('admin.users.index') }}"><i class="bi bi-people"></i> Users</a>
-                @endrole
+                {{-- Each link shows only for users whose role has that permission --}}
+                <a href="{{ route('admin.dashboard') }}" @class([
+                    'nav-link text-white',
+                    'active' => request()->routeIs('admin.dashboard'),
+                ])>
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                @can('manage products')
+                    <a href="{{ route('admin.products.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.products.*'),
+                    ])>
+                        <i class="bi bi-box"></i> Products
+                    </a>
+                @endcan
+                @can('manage orders')
+                    <a href="{{ route('admin.orders.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.orders.*'),
+                    ])>
+                        <i class="bi bi-receipt"></i> Orders
+                    </a>
+                @endcan
+                @can('manage categories')
+                    <a href="{{ route('admin.categories.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.categories.*'),
+                    ])>
+                        <i class="bi bi-tags"></i> Categories
+                    </a>
+                @endcan
+                @can('manage coupons')
+                    <a href="{{ route('admin.coupons.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.coupons.*'),
+                    ])>
+                        <i class="bi bi-ticket-perforated"></i> Coupons
+                    </a>
+                @endcan
+                @can('manage shipping')
+                    <a href="{{ route('admin.shipping.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.shipping.*'),
+                    ])>
+                        <i class="bi bi-truck"></i> Shipping
+                    </a>
+                @endcan
+                @can('manage users')
+                    <a href="{{ route('admin.users.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.users.*'),
+                    ])>
+                        <i class="bi bi-people"></i> Users
+                    </a>
+                @endcan
+                @can('manage roles')
+                    <a href="{{ route('admin.roles.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.roles.*'),
+                    ])>
+                        <i class="bi bi-shield-lock"></i> Roles
+                    </a>
+                @endcan
             </nav>
         </aside>
         <div class="flex-grow-1">

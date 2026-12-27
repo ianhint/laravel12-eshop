@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Roles and their permissions
+        $this->call(PermissionSeeder::class);
+
         foreach (['admin', 'staff', 'customer'] as $role) {
             Role::firstOrCreate(['name' => $role]);
             User::factory()->create([

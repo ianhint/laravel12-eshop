@@ -18,7 +18,7 @@ export default function ShopLayout({ title, children }) {
                             <Link href="/my-orders">My orders</Link>
                         )}
                         {/* Blade pages need a normal <a>, not <Link> */}
-                        {(role === "admin" || role === "staff") && (
+                        {auth.user?.canAdmin && (
                             <a href="/admin">Admin panel</a>
                         )}
                         {!auth.user && <a href="/login">Login</a>}

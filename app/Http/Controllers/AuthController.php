@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -33,7 +34,8 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
         $request->session()->regenerate();
-        if ($request->user()->hasAnyRole(['admin', 'staff'])) {
+        // Anyone whose role has an admin feature goes to the admin panel
+        if ($request->user()->hasAnyPermission(Permissions::names())) {
             return redirect('/admin');
         }
         return redirect()->intended('/');

@@ -7,6 +7,7 @@ use App\Http\Controllers\CouponController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ShopController;
+use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 // ---------- React: open to everyone ----------
 Route::get('/', [ShopController::class, 'index'])->name('home');
@@ -39,25 +40,30 @@ Route::post('/register', [AuthController::class, 'register']);
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 // ---------- Blade: admin panel ----------
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin|staff'])
-->group(function () {
-Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
-Route::resource('products', Admin\ProductController::class)->except('show');
-Route::resource('orders', Admin\OrderController::class)->only('index', 'show', 'update');
-// Admin only: staff get a 403 here
-Route::middleware('role:admin')->group(function () {
-Route::resource('categories', Admin\CategoryController::class)->only('index',
+// A user with at least one admin permission may open the panel.
+// Each page then checks its own permission. Roles are managed on /admin/roles.
+Route::prefix('admin')->name('admin.')->middleware(['auth', Permissions::any()])
+    ->group(function () {
+        Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
-'store', 'destroy');
-
-Route::resource('coupons', Admin\CouponController::class)->only('index', 'store',
-
-'update', 'destroy');
-
-Route::resource('shipping', Admin\ShippingController::class)->only('index', 'store',
-
-'update');
-
-Route::resource('users', Admin\UserController::class)->only('index', 'update');
-});
-});
+        Route::resource('products', Admin\ProductController::class)->except('show')
+            ->middleware('permission:manage products');
+        Route::resource('orders', Admin\OrderController::class)
+            ->only('index', 'show', 'update')
+            ->middleware('permission:manage orders');
+        Route::resource('categories', Admin\CategoryController::class)
+            ->only('index', 'store', 'destroy')
+            ->middleware('permission:manage categories');
+        Route::resource('coupons', Admin\CouponController::class)
+            ->only('index', 'store', 'update', 'destroy')
+            ->middleware('permission:manage coupons');
+        Route::resource('shipping', Admin\ShippingController::class)
+            ->only('index', 'store', 'update')
+            ->middleware('permission:manage shipping');
+        Route::resource('users', Admin\UserController::class)
+            ->only('index', 'update')
+            ->middleware('permission:manage users');
+        Route::resource('roles', Admin\RoleController::class)
+            ->only('index', 'store', 'update', 'destroy')
+            ->middleware('permission:manage roles');
+    });

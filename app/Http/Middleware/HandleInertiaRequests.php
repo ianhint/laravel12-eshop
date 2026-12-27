@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\Cart;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -18,6 +19,8 @@ class HandleInertiaRequests extends Middleware
                 'id' => $user->id,
                 'name' => $user->name,
                 'role' => $user->getRoleNames()->first(),
+                // true when the user's role has at least one admin feature
+                'canAdmin' => $user->hasAnyPermission(Permissions::names()),
             ] : null],
             'cartCount' => Cart::count(),
 
