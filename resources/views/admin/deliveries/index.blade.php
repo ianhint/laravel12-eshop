@@ -30,8 +30,12 @@
                             <div class="alert alert-warning py-1 mb-0">
                                 Collect <strong>৳{{ $order->total }}</strong> in cash
                             </div>
-                        @else
+                        @elseif ($order->payment_status === 'paid')
                             <div class="alert alert-success py-1 mb-0">Already paid</div>
+                        @else
+                            <div class="alert alert-danger py-1 mb-0">
+                                Not paid yet. Ask the shop before you deliver.
+                            </div>
                         @endif
                     </div>
                     <div class="card-footer text-end">
