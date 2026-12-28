@@ -100,6 +100,14 @@
                         <i class="bi bi-shield-lock"></i> Roles
                     </a>
                 @endcan
+                @can('manage posts')
+                    <a href="{{ route('admin.posts.index') }}" @class([
+                        'nav-link text-white',
+                        'active' => request()->routeIs('admin.posts.*'),
+                    ])>
+                        <i class="bi bi-shield-lock"></i> Post
+                    </a>
+                @endcan
             </nav>
         </aside>
         <div class="flex-grow-1">

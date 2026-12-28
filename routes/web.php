@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\ShopController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', Permissions::any()])
         Route::resource('roles', Admin\RoleController::class)
             ->only('index', 'store', 'update', 'destroy')
             ->middleware('permission:manage roles');
+        Route::resource('posts', Admin\PostController::class)
+            ->only('index', 'store', 'update', 'destroy')
+            ->middleware('permission:manage posts');
 
         // Delivery times, delivery staff and reports
         Route::resource('delivery-slots', Admin\DeliverySlotController::class)

@@ -13,6 +13,7 @@ class Permissions
         'manage shipping' => 'Shipping methods',
         'manage users' => 'Users',
         'manage roles' => 'Roles and permissions',
+        'manage posts' => 'Posts',
         'manage delivery' => 'Delivery times and staff',
         'deliver orders' => 'My deliveries',
         'view reports' => 'Reports',
