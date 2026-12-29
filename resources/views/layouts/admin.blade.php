@@ -2,137 +2,33 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') - Admin</title>
-    @vite(['resources/css/app.css', 'resources/js/admin.js'])
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Dashboard - SB Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link href="{{asset('admin_template/css/styles.css')}}" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
 </head>
 
-<body>
-    <div class="d-flex">
-        <aside class="admin-sidebar bg-dark text-white p-3 flex-shrink-0">
-            <h1 class="h5 mb-4">My Shop Admin</h1>
-            <nav class="nav nav-pills flex-column">
-                {{-- Each link shows only for users whose role has that permission --}}
-                <a href="{{ route('admin.dashboard') }}" @class([
-                    'nav-link text-white',
-                    'active' => request()->routeIs('admin.dashboard'),
-                ])>
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
-                @can('view reports')
-                    <a href="{{ route('admin.reports.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.reports.*'),
-                    ])>
-                        <i class="bi bi-bar-chart"></i> Reports
-                    </a>
-                @endcan
-                @can('deliver orders')
-                    <a href="{{ route('admin.deliveries.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.deliveries.*'),
-                    ])>
-                        <i class="bi bi-bicycle"></i> My deliveries
-                    </a>
-                @endcan
-                @can('manage products')
-                    <a href="{{ route('admin.products.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.products.*'),
-                    ])>
-                        <i class="bi bi-box"></i> Products
-                    </a>
-                @endcan
-                @can('manage orders')
-                    <a href="{{ route('admin.orders.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.orders.*'),
-                    ])>
-                        <i class="bi bi-receipt"></i> Orders
-                    </a>
-                @endcan
-                @can('manage delivery')
-                    <a href="{{ route('admin.delivery-slots.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.delivery-slots.*'),
-                    ])>
-                        <i class="bi bi-clock"></i> Delivery times
-                    </a>
-                @endcan
-                @can('manage categories')
-                    <a href="{{ route('admin.categories.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.categories.*'),
-                    ])>
-                        <i class="bi bi-tags"></i> Categories
-                    </a>
-                @endcan
-                @can('manage coupons')
-                    <a href="{{ route('admin.coupons.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.coupons.*'),
-                    ])>
-                        <i class="bi bi-ticket-perforated"></i> Coupons
-                    </a>
-                @endcan
-                @can('manage shipping')
-                    <a href="{{ route('admin.shipping.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.shipping.*'),
-                    ])>
-                        <i class="bi bi-truck"></i> Shipping
-                    </a>
-                @endcan
-                @can('manage users')
-                    <a href="{{ route('admin.users.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.users.*'),
-                    ])>
-                        <i class="bi bi-people"></i> Users
-                    </a>
-                @endcan
-                @can('manage roles')
-                    <a href="{{ route('admin.roles.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.roles.*'),
-                    ])>
-                        <i class="bi bi-shield-lock"></i> Roles
-                    </a>
-                @endcan
-                @can('manage posts')
-                    <a href="{{ route('admin.posts.index') }}" @class([
-                        'nav-link text-white',
-                        'active' => request()->routeIs('admin.posts.*'),
-                    ])>
-                        <i class="bi bi-shield-lock"></i> Post
-                    </a>
-                @endcan
-            </nav>
-        </aside>
-        <div class="flex-grow-1">
-            <header class="d-flex justify-content-between align-items-center border-bottom p-3">
-                <h2 class="h5 mb-0">@yield('title')</h2>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    {{ auth()->user()->name }}
-                    <button class="btn btn-sm btn-outline-secondary ms-2">Logout</button>
-                </form>
-            </header>
-            <main class="p-4">
-                @if (session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
-                @endif
-                @if (session('error'))
-                <div class="alert alert-danger">{{ session('error') }}</div>
-                @endif
-                @if ($errors->any())
-                <div class="alert alert-danger">{{ $errors->first() }}</div>
-                @endif
-                @yield('content')
-            </main>
+<body class="sb-nav-fixed">
+    @include('layouts.parts.topbar')
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            @include('layouts.parts.sidenav')
+        </div>
+        <div id="layoutSidenav_content">
+            @yield('main')
+            @include('layouts.parts.footer')
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="{{asset('admim_template/js/scripts.js')}}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+    <script src="{{asset('admin_template/js/datatables-simple-demo.js')}}"></script>
 </body>
 
 </html>
